@@ -14,8 +14,22 @@ android {
         applicationId = "app.ascend.calisthenics"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // Release key lives outside the repo: ~/.gradle/gradle.properties points at it.
+    // Without those properties (e.g. someone else cloning), release builds fall back to the debug key.
+    val releaseStore = providers.gradleProperty("ASCEND_KEYSTORE").orNull
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = providers.gradleProperty("ASCEND_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("ASCEND_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("ASCEND_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -23,8 +37,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Personal use: sign release with the local debug key so it installs directly.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
         }
     }
 

@@ -1,5 +1,8 @@
 package app.ascend.calisthenics.ui
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import app.ascend.calisthenics.Sound
 import app.ascend.calisthenics.Sfx
 import androidx.activity.compose.BackHandler
@@ -67,7 +70,7 @@ fun AscendApp(vm: GameViewModel, requestNotifications: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         AmbientBackground(tint = if (s.onboarded) aura else Accent)
         if (!s.onboarded) {
-            Onboarding { name, diff, rest ->
+            Onboarding(restore = { RestoreBackupButton(vm) }) { name, diff, rest ->
                 vm.onboard(name, diff, rest)
                 requestNotifications()
             }
@@ -167,7 +170,7 @@ private fun ScreenColumn(content: androidx.compose.foundation.lazy.LazyListScope
 // ---------------------------------------------------------------- Onboarding
 
 @Composable
-fun Onboarding(onDone: (String, Difficulty, Set<Int>) -> Unit) {
+fun Onboarding(restore: @Composable () -> Unit = {}, onDone: (String, Difficulty, Set<Int>) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var diff by rememberSaveable { mutableStateOf(Difficulty.NORMAL) }
     var rest by rememberSaveable { mutableStateOf(setOf(7)) }
@@ -224,6 +227,7 @@ fun Onboarding(onDone: (String, Difficulty, Set<Int>) -> Unit) {
             )
         }
         HudButton("Accept", Modifier.fillMaxWidth()) { onDone(name, diff, rest) }
+        restore()
         Spacer(Modifier.height(20.dp))
     }
 }
@@ -733,6 +737,7 @@ fun SettingsScreen(s: GameState, vm: GameViewModel, requestNotifications: () -> 
                 )
             }
         }
+        item { BackupPanel(vm) }
         item {
             HudPanel(title = "Danger zone", titleColor = Danger) {
                 Text("Erase all progress and start over at level 1.", color = TextDim, fontSize = 13.sp)
@@ -789,5 +794,77 @@ private fun BestiaryPanel(s: GameState) {
             Spacer(Modifier.height(8.dp))
         }
         Text("Each focus day summons a different monster. Skip a day and something worse shows up.", color = TextDim, fontSize = 12.sp)
+    }
+}
+
+// ---------------------------------------------------------------- Backup
+
+/** Picker + confirmation for importing a backup file. [launch] opens the file picker. */
+@Composable
+private fun rememberBackupImporter(vm: GameViewModel, onResult: (String) -> Unit): () -> Unit {
+    val ctx = LocalContext.current
+    var pendingImport by remember { mutableStateOf<String?>(null) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() } }
+            .onSuccess { pendingImport = it }
+            .onFailure { onResult("Couldn't read that file.") }
+    }
+    pendingImport?.let { text ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            containerColor = PanelHi,
+            title = { Text("Import this backup?") },
+            text = { Text("Progress on this phone will be replaced by the backup.") },
+            confirmButton = {
+                TextButton({
+                    pendingImport = null
+                    onResult(if (vm.importJson(text)) "Progress imported. Welcome back!" else "That file isn't an Ascend backup.")
+                }) { Text("Import", color = Gold) }
+            },
+            dismissButton = { TextButton({ pendingImport = null }) { Text("Cancel") } },
+        )
+    }
+    return { importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+}
+
+/** On the welcome screen: restore instead of starting over. */
+@Composable
+private fun RestoreBackupButton(vm: GameViewModel) {
+    var message by remember { mutableStateOf<String?>(null) }
+    val launch = rememberBackupImporter(vm) { message = it }
+    HudButton("Have a backup? Restore it", Modifier.fillMaxWidth(), color = Cyan, filled = false, onClick = launch)
+    message?.let { Text(it, color = Danger, fontSize = 13.sp) }
+}
+
+/** Export / import the whole save as a JSON file (Downloads, Drive, anywhere the user picks). */
+@Composable
+private fun BackupPanel(vm: GameViewModel) {
+    val ctx = LocalContext.current
+    var message by remember { mutableStateOf<String?>(null) }
+
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        message = runCatching {
+            val text = vm.exportJson() ?: error("nothing to export")
+            ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+            "Progress exported."
+        }.getOrElse { "Export failed: ${it.message}" }
+    }
+    val launchImport = rememberBackupImporter(vm) { message = it }
+
+    HudPanel(title = "Backup") {
+        Text("Save your progress to a file, then import it after reinstalling or on a new phone.", color = TextDim, fontSize = 13.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HudButton("Export", Modifier.weight(1f)) {
+                exporter.launch("ascend-backup-${LocalDate.now()}.json")
+            }
+            HudButton("Import", Modifier.weight(1f), filled = false, onClick = launchImport)
+        }
+        message?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(it, color = if (it.startsWith("Progress")) Ok else Danger, fontSize = 13.sp)
+        }
     }
 }

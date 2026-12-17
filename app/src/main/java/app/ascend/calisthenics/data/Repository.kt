@@ -18,6 +18,12 @@ class Repository(context: Context) {
         GameState()
     }
 
+    fun toJson(state: GameState): String = json.encodeToString(GameState.serializer(), state)
+
+    /** Parses a backup; null if it isn't a valid Ascend save. */
+    fun fromJson(text: String): GameState? =
+        runCatching { json.decodeFromString(GameState.serializer(), text) }.getOrNull()?.takeIf { it.onboarded }
+
     @Synchronized
     fun save(state: GameState) {
         val tmp = File(file.parentFile, "state.json.tmp")

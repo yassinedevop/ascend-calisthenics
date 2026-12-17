@@ -181,7 +181,7 @@ private val jp = mapOf(
     "quest cleared" to "クエストクリア", "recovery" to "休息", "status" to "ステータス", "attributes" to "能力値",
     "record" to "記録", "inventory" to "インベントリ", "bestiary" to "魔物図鑑", "next unlocks" to "次の解放",
     "system log" to "ログ", "last 5 weeks" to "五週間の記録", "profile" to "プロフィール", "difficulty" to "難易度",
-    "rest days" to "休養日", "reminder" to "リマインダー", "sound" to "サウンド", "performance" to "パフォーマンス", "danger zone" to "危険地帯",
+    "rest days" to "休養日", "reminder" to "リマインダー", "sound" to "サウンド", "performance" to "パフォーマンス", "danger zone" to "危険地帯", "backup" to "バックアップ",
     "form" to "フォーム", "how to" to "やり方", "objective" to "目標", "session" to "セッション", "rest" to "休憩", "cleared" to "クリア",
     "registration" to "登録", "rules" to "ルール", "rep counter" to "カウンター", "hold timer" to "タイマー",
     "hero" to "ヒーロー", "trophies" to "トロフィー",

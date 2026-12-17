@@ -84,6 +84,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         Reminders.schedule(getApplication(), _state.value!!)
     }
 
+    /** The whole save as JSON, for the Export button. */
+    fun exportJson(): String? = _state.value?.let(repo::toJson)
+
+    /** Replaces the current save with a backup. Returns false if the file isn't a valid backup. */
+    fun importJson(text: String): Boolean {
+        val restored = repo.fromJson(text) ?: return false
+        _events.value = emptyList()
+        update { Outcome(restored) }
+        refresh()
+        Sfx.enabled = restored.soundOn
+        Reminders.schedule(getApplication(), _state.value!!)
+        return true
+    }
+
     fun resetAll() {
         update { Outcome(GameState()) }
         _events.value = emptyList()
