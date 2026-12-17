@@ -10,6 +10,14 @@ A home-workout app that turns bodyweight training into an anime-style RPG. No eq
 
 Built with Kotlin + Jetpack Compose. Data is stored locally on the device.
 
+## Install on your phone
+
+1. On your Android phone (Android 8.0 or newer), open the [latest release](https://github.com/yassinedevop/ascend-calisthenics/releases/latest) and download `ascend.apk`.
+2. Open the downloaded file. If Android asks, allow your browser or file manager to **install unknown apps**.
+3. Tap **Install**, then open **Ascend**.
+
+The app works offline and keeps all your data on the phone. To update, install the newer APK from Releases over the old one; your progress is kept.
+
 ## Build
 
 Requirements: JDK 17+ and the Android SDK (platform 37.2, build-tools 36).
