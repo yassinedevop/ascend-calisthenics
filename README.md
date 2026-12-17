@@ -1,5 +1,7 @@
 # Ascend — calisthenics RPG (Android)
 
+![Ascend: calisthenics RPG for Android](docs/showcase.png)
+
 A home-workout app that turns bodyweight training into an anime-style RPG. No equipment needed.
 
 <p align="center">
@@ -43,4 +45,5 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ## Art
 
 Illustrations were generated separately and keyed out with `tools/cutout.py`
-(flat green/magenta background → transparent WebP). Display font: Dela Gothic One (SIL OFL, see `licenses/`).
+(flat green/magenta background → transparent WebP).
+The showcase banner is built from app screenshots with `tools/showcase.py`. Display font: Dela Gothic One (SIL OFL, see `licenses/`).
