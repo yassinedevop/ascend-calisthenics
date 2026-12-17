@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- ink outlines -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF0A0616" android:strokeWidth="13"
+        android:strokeLineCap="square" android:strokeLineJoin="miter" android:pathData="M35,58 L54,39 L73,58" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF0A0616" android:strokeWidth="13"
+        android:strokeLineCap="square" android:strokeLineJoin="miter" android:pathData="M35,75 L54,56 L73,75" />
+    <!-- rising chevrons -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFF3D8B" android:strokeWidth="8"
+        android:strokeLineCap="square" android:strokeLineJoin="miter" android:pathData="M35,58 L54,39 L73,58" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFD23F" android:strokeWidth="8"
+        android:strokeLineCap="square" android:strokeLineJoin="miter" android:pathData="M35,75 L54,56 L73,75" />
+    <!-- sparkle -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M72,30 L73.6,35.4 L79,37 L73.6,38.6 L72,44 L70.4,38.6 L65,37 L70.4,35.4 Z" />
+    <path android:fillColor="#FF2EE6FF" android:pathData="M38,32 L38.8,34.2 L41,35 L38.8,35.8 L38,38 L37.2,35.8 L35,35 L37.2,34.2 Z" />
+</vector>
